@@ -4,8 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-// Small enough for slow connections (~0.7–0.9 MB), still fills the 880px store column.
-const GIF = { width: 760, fps: 10, colors: 96 };
+// Wider than the ~880px store column, so stores show it full width like the 1200px PNGs (Modrinth
+// never upscales; 760 sat short of the edge). ~0.8–1.2 MB.
+const GIF = { width: 1000, fps: 10, colors: 96 };
 const PALETTE = `split[a][b];[a]palettegen=max_colors=${GIF.colors}:stats_mode=diff[p];`
   + '[b][p]paletteuse=dither=none:diff_mode=rectangle';
 const SCALE = `fps=${GIF.fps},scale=${GIF.width}:-1:flags=lanczos`;

@@ -14,7 +14,7 @@ const { LEFT, RIGHT, SPLIT, MID_TEXT } = require('./layouts');
 
 // Bumped when the card layouts change, so the Streams card never falls back to a published GIF
 // drawn in an older layout (streams.js).
-const LAYOUT = 2;
+const LAYOUT = 3; // 3: GIFs 1000px wide
 
 const CARD_W = 1200;
 const CARD_H = 480;
