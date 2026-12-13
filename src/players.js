@@ -47,8 +47,14 @@ const PLAYERS = {
   file: 'players', kind: 'png', scale: 2,
   find: FIND,
   css: CSS,
-  waitForImages: '.dtc-photos img',
-  toleratesBrokenImages: true,
+  // The photo lines hang their polaroids after fetching the gallery, and the train's cracks grow in
+  // over its first frames; on GitHub's software WebGL both take a while.
+  waitFor: `(() => {
+    const imgs = [...document.querySelectorAll('.dtc-photos .pol img')];
+    return imgs.length >= 6 && imgs.every((i) => i.complete && i.naturalWidth > 0)
+      && document.querySelector('.dtc-carriages .train.ready');
+  })()`,
+  settleMs: 9000,
 };
 
 module.exports = { PLAYERS };

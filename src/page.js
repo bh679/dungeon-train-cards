@@ -58,7 +58,8 @@ async function openBand(browser, band, now, data = null) {
   await page.addStyleTag({ content: cardCss(heightOf(band)) + band.css });
   if (band.badge) await setBadge(page, band.badge);
   if (band.waitForImages) await waitForImages(page, band);
-  await page.waitForTimeout(SETTLE_MS);
+  if (band.waitFor) await waitUntil(page, band);
+  await page.waitForTimeout(band.settleMs || SETTLE_MS);
   return page;
 }
 
@@ -75,6 +76,16 @@ async function waitForImages(page, band) {
     throw new Error(`band "${band.file}": ${broken.length} image(s) failed to load: ${broken.join(', ')}`);
   }
   if (broken.length) console.warn(`[cards] ${band.file}: ${broken.length} image(s) didn't load`);
+}
+
+// A band's own "fully drawn" test (a JS expression), polled up to 30 s. Not fatal: GitHub's software
+// WebGL is slow, and a card a little short of complete beats no card.
+async function waitUntil(page, band) {
+  try {
+    await page.waitForFunction(band.waitFor, null, { timeout: 30000, polling: 500 });
+  } catch (e) {
+    console.warn(`[cards] ${band.file}: not fully drawn after 30 s (${e.message.split('\n')[0]})`);
+  }
 }
 
 async function setBadge(page, { selector, text }) {
