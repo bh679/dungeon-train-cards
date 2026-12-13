@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 'use strict';
-// Fails (exit 1) if any card is missing, the wrong size, one flat colour, or a GIF that doesn't move.
+// Fails (exit 1) if any card is missing, the wrong size (its own height; most are 480), one flat colour, or a GIF that doesn't move.
 // Run before deploying: a failed check publishes nothing, so the stores keep yesterday's cards.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
-const { BANDS, CARD_W, CARD_H } = require('./bands');
+const { BANDS, CARD_W, CARD_H, heightOf } = require('./bands');
 const { GIF } = require('./encode');
 
-const BYTES = { png: [15e3, 2e6], gif: [50e3, 1.5e6] };
+// The Streams card's band-only fallback (no clip today) is a near-still GIF of ~40 KB; the luma and
+// moving-frame checks below are what catch a blank or frozen card.
+const BYTES = { png: [15e3, 2e6], gif: [25e3, 1.5e6] };
 const MIN_CONTRAST = 60; // luma range across the image; a blank card is ~0
 
 function probe(file, entries) {
@@ -39,7 +41,7 @@ function checkCard(dir, band) {
   const [lo, hi] = BYTES[band.kind];
   if (size < lo || size > hi) return `${band.file}: ${size} bytes, outside ${lo}-${hi}`;
   const [w, h] = probe(file, 'stream=width,height').split(',').map(Number);
-  const want = band.kind === 'png' ? [CARD_W, CARD_H] : [GIF.width, Math.round((GIF.width * CARD_H) / CARD_W)];
+  const want = band.kind === 'png' ? [CARD_W, heightOf(band)] : [GIF.width, Math.round((GIF.width * CARD_H) / CARD_W)];
   if (w !== want[0] || Math.abs(h - want[1]) > 1) return `${band.file}: ${w}x${h}, want ${want.join('x')}`;
   if (lumaRange(file) < MIN_CONTRAST) return `${band.file}: looks blank`;
   if (band.kind === 'gif' && distinctFrames(file) < 3) return `${band.file}: GIF doesn't move`;

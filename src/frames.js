@@ -7,8 +7,9 @@ const { CARD_W, CARD_H } = require('./bands');
 
 const CLIP = { x: 0, y: 0, width: CARD_W, height: CARD_H };
 
-async function shoot(page, file) {
-  await page.screenshot({ path: file, clip: CLIP });
+// `height`: the card's own height, for the shorter cards (worlds, mods). GIF cards are all CARD_H.
+async function shoot(page, file, height = CARD_H) {
+  await page.screenshot({ path: file, clip: { ...CLIP, height } });
 }
 
 // Frames until `done()` says stop. Returns [{ file, duration }] in seconds.

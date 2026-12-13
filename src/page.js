@@ -1,7 +1,7 @@
 'use strict';
 // Opens dungeon.training and turns one homepage band into a card-sized page.
 const { chromium } = require('playwright-core');
-const { COMMON_CSS, CARD_W } = require('./bands');
+const { cardCss, heightOf, CARD_W } = require('./bands');
 
 const SITE = 'https://dungeon.training/';
 const USER_AGENT = 'dungeon-train-cards/1.0 (+https://github.com/bh679/dungeon-train-cards)';
@@ -30,32 +30,47 @@ function stampText(now) {
   return `dungeon.training · updated ${day}`;
 }
 
-// Loads the homepage, isolates the band, applies the card CSS. Throws if the band is missing, so a
-// site change fails the run instead of publishing a broken card.
-async function openBand(browser, band, now) {
+// Loads the homepage, isolates the band (or builds it, from `data`), applies the card CSS. Throws
+// if the band is missing, so a site change fails the run instead of publishing a broken card.
+async function openBand(browser, band, now, data = null) {
   // bypassCSP: the site's CSP forbids inline styles, and the card layout is injected as one.
   const page = await browser.newPage({
     viewport: { width: CARD_W, height: 900 }, deviceScaleFactor: 1, bypassCSP: true, userAgent: USER_AGENT,
   });
   await page.goto(SITE, { waitUntil: 'networkidle', timeout: 90000 });
-  const found = await page.evaluate(({ find, keep, stamp }) => {
-    const el = (0, eval)(find); // band locator from bands.js (our own constant, never site data)
+  const found = await page.evaluate(({ find, keep, stamp, data }) => {
+    const found = (0, eval)(find); // band locator from bands.js (our own constant, never site data)
+    const el = typeof found === 'function' ? found(data) : found; // data goes in as an argument, never as code
     if (!el) return false;
     if (keep) document.querySelectorAll(keep).forEach((k) => k.classList.add('dtc-keep'));
     el.scrollIntoView();
     el.classList.add('dtc-card');
     document.body.appendChild(el);
-    const s = document.createElement('div');
-    s.className = 'dtc-stamp';
-    s.textContent = stamp;
-    el.appendChild(s);
+    if (stamp) {
+      const s = document.createElement('div');
+      s.className = 'dtc-stamp';
+      s.textContent = stamp;
+      el.appendChild(s);
+    }
     return true;
-  }, { find: band.find, keep: band.keep || null, stamp: stampText(now) });
+  }, { find: band.find, keep: band.keep || null, stamp: band.stamp === false ? null : stampText(now), data });
   if (!found) throw new Error(`band "${band.file}" not found on ${SITE}`);
-  await page.addStyleTag({ content: COMMON_CSS + band.css });
+  await page.addStyleTag({ content: cardCss(heightOf(band)) + band.css });
   if (band.badge) await setBadge(page, band.badge);
+  if (band.waitForImages) await waitForImages(page, band);
   await page.waitForTimeout(SETTLE_MS);
   return page;
+}
+
+// Every image the card adds (hero photo, mod icons) has loaded; a broken one fails the run.
+async function waitForImages(page, band) {
+  const broken = await page.evaluate(async (selector) => {
+    const imgs = [...document.querySelectorAll(selector)];
+    const loads = Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+    await Promise.race([loads, new Promise((r) => setTimeout(r, 20000))]); // a hung image counts as broken
+    return imgs.filter((i) => !i.naturalWidth).map((i) => i.src);
+  }, band.waitForImages);
+  if (broken.length) throw new Error(`band "${band.file}": ${broken.length} image(s) failed to load: ${broken.join(', ')}`);
 }
 
 async function setBadge(page, { selector, text }) {
@@ -78,7 +93,7 @@ async function assertNumber(page, band) {
     const big = document.querySelector('.dtc-card .fig .big:not(.word)');
     return big ? big.textContent.trim() : '';
   });
-  if (band.file !== 'hero' && !/\d/.test(text)) {
+  if (band.number !== false && !/\d/.test(text)) {
     throw new Error(`band "${band.file}" has no number (got "${text}")`);
   }
 }
