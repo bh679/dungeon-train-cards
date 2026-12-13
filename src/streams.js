@@ -6,8 +6,10 @@ const path = require('path');
 const { shoot, captureSeconds } = require('./frames');
 const { framesToGif, streamsComposite } = require('./encode');
 const { todaysClip, fetchChecked } = require('./replay');
+const { LAYOUT } = require('./bands');
 
-const PUBLISHED = 'https://bh679.github.io/dungeon-train-cards/streams.gif';
+const PAGES = 'https://bh679.github.io/dungeon-train-cards/';
+const PUBLISHED = `${PAGES}streams.gif`;
 
 const rectOf = (page, selector) => page.evaluate((s) => {
   const el = document.querySelector(`.dtc-card ${s}`);
@@ -16,7 +18,10 @@ const rectOf = (page, selector) => page.evaluate((s) => {
   return { x: r.x, y: r.y, width: r.width, height: r.height };
 }, selector);
 
+// Yesterday's card, but only if it was drawn in today's layout.
 async function keepYesterday(out) {
+  const published = await (await fetchChecked(`${PAGES}status.json`)).json();
+  if (!published || published.layout !== LAYOUT) throw new Error(`published card is layout ${published && published.layout}, not ${LAYOUT}`);
   const res = await fetchChecked(PUBLISHED);
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length < 1000) throw new Error('published streams.gif too small');

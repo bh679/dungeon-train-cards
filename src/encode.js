@@ -38,10 +38,15 @@ function streamsComposite({ still, clip, screen, badge, seconds }, out) {
     `[1:v]scale=${r(screen.width)}:${r(screen.height)}:force_original_aspect_ratio=increase,`
       + `crop=${r(screen.width)}:${r(screen.height)},setpts=PTS-STARTPTS[v]`,
     `[bg][v]overlay=${r(screen.x)}:${r(screen.y)}:shortest=1[a]`,
-    `[a][tag]overlay=${r(badge.x)}:${r(badge.y)}:shortest=1,${SCALE},${PALETTE}`,
+    `[a][tag]overlay=${r(badge.x)}:${r(badge.y)}:shortest=1`,
   ].join(';');
+  // Two passes: composite to a lossless video, then palette it into the GIF. In one pass the
+  // palette waited on the looped still, and a .ts clip whose timestamps start late made the GIF
+  // hours long (7.8 MB, minutes to encode) before the size check failed it.
+  const video = path.join(path.dirname(still), 'streams-composite.mkv');
   ffmpeg(['-loop', '1', '-t', String(seconds), '-framerate', '20', '-i', still, '-t', String(seconds), '-i', clip,
-    '-filter_complex', graph, '-loop', '0', out]);
+    '-filter_complex', graph, '-an', '-t', String(seconds), '-c:v', 'ffv1', video]);
+  ffmpeg(['-i', video, '-vf', `${SCALE},${PALETTE}`, '-t', String(seconds), '-loop', '0', out]);
 }
 
 module.exports = { ffmpeg, framesToGif, streamsComposite, GIF };
