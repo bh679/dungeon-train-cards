@@ -9,6 +9,7 @@
 const { heroPhoto } = require('./hero-photo');
 const { modStats } = require('./mods');
 const { PLAYERS } = require('./players');
+const { DIMENSIONS, WORLDS } = require('./headers');
 const { LEFT, RIGHT, SPLIT, MID_TEXT } = require('./layouts');
 
 // Bumped when the card layouts change, so the Streams card never falls back to a published GIF
@@ -78,25 +79,6 @@ const HERO = {
   `,
 };
 
-const WORLDS = {
-  file: 'worlds', kind: 'png', height: 280, number: false, stamp: false,
-  load: async () => ({}),
-  find: `(${BUILD})((data, el) => {
-    const wrap = el('div', 'wrap');
-    const w = wrap.appendChild(el('div', 'dtc-w'));
-    w.appendChild(el('p', 'kicker', 'Between worlds'));
-    w.appendChild(el('h2', 'dtc-h', 'Your books, builds and characters travel to other players\\u2019 singleplayer worlds.'));
-    return wrap;
-  })`,
-  css: `
-    .dtc-card{background:radial-gradient(ellipse at 80% 50%,#25301f 0%,#151816 70%)!important}
-    .dtc-w{width:1072px;max-width:none!important}
-    .dtc-w .kicker{margin:0 0 14px!important;text-align:left!important}
-    .dtc-h{margin:0!important;font-family:var(--display,inherit);font-size:60px!important;line-height:1.02!important;
-      color:#f3ead0;max-width:none!important;width:100%}
-  `,
-};
-
 const MODS = {
   file: 'mods', kind: 'png', height: 240,
   load: () => modStats(),
@@ -131,8 +113,10 @@ const MODS = {
 // Numbers alternate like the homepage: left, middle, right, middle, left…
 const BANDS = [
   HERO,
-  { file: 'downloads', kind: 'png', find: `document.getElementById('st-riders').closest('section')`, css: LEFT(444) },
+  DIMENSIONS,
   WORLDS,
+  // Downloads and Streams still render daily but are out of the store copy for now (DT listing/LISTING.md).
+  { file: 'downloads', kind: 'png', find: `document.getElementById('st-riders').closest('section')`, css: LEFT(444) },
   {
     file: 'echoes', kind: 'gif', find: `document.getElementById('st-echoes').closest('section')`,
     css: `
