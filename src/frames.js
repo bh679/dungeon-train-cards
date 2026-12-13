@@ -9,7 +9,8 @@ const CLIP = { x: 0, y: 0, width: CARD_W, height: CARD_H };
 
 // `height`: the card's own height, for the shorter cards (worlds, mods). GIF cards are all CARD_H.
 async function shoot(page, file, height = CARD_H) {
-  await page.screenshot({ path: file, clip: { ...CLIP, height } });
+  // scale 'css': a band rendered at 2x (bands.js `scale`) still saves at card size.
+  await page.screenshot({ path: file, clip: { ...CLIP, height }, scale: 'css' });
 }
 
 // Frames until `done()` says stop. Returns [{ file, duration }] in seconds.

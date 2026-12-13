@@ -8,6 +8,7 @@
 // load (async, returns that data), number:false (no big figure to check), stamp:false.
 const { heroPhoto } = require('./hero-photo');
 const { modStats } = require('./mods');
+const { PLAYERS } = require('./players');
 const { LEFT, RIGHT, SPLIT, MID_TEXT } = require('./layouts');
 
 // Bumped when the card layouts change, so the Streams card never falls back to a published GIF
@@ -150,19 +151,7 @@ const BANDS = [
     // The site swaps to a new echo every few seconds; record whole echoes, start to finish.
     cycle: { selector: '.eo-name', count: 4, maxSeconds: 30 },
   },
-  { file: 'books', kind: 'png', find: `document.getElementById('st-library').closest('section')`, css: RIGHT(520) },
-  {
-    file: 'carriages', kind: 'png', find: `document.getElementById('st-carriages').closest('section')`,
-    // Middle: the description on the left of the number, the drifting count on its right, the train below.
-    css: `.dtc-card>.wrap{display:flex!important;flex-direction:column;justify-content:center;gap:12px}
-      .dtc-card .fig{width:100%!important}
-      .dtc-card .fig-row{display:grid!important;grid-template-columns:1fr auto 1fr!important;column-gap:40px!important;align-items:center!important}
-      .dtc-card .fig-row>div:not(.fig-head){display:contents!important}
-      .dtc-card .fig-head{grid-column:2;grid-row:1;text-align:center!important;align-items:center!important}
-      .dtc-card .fig-row .cap{grid-column:1;grid-row:1;text-align:right!important;margin:0!important;max-width:none!important}
-      .dtc-card .fig-row .pairs{grid-column:3;grid-row:1;margin:0!important;padding:0!important;justify-content:flex-start!important}`,
-  },
-  { file: 'photos', kind: 'png', find: `document.getElementById('st-photos').closest('section')`, css: LEFT(520) },
+  PLAYERS,
   {
     file: 'streams', kind: 'gif', find: `document.getElementById('st-live').closest('section')`,
     // Middle: today's stream on the left, the hours streamed and watched on the right.

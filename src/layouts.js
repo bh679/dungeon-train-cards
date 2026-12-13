@@ -38,4 +38,30 @@ const SPLIT = (left, right) => `
   .dtc-card .fig .pairs{display:flex!important;flex-direction:column!important;gap:14px!important;margin:0!important;padding:0!important}
 `;
 
-module.exports = { LEFT, RIGHT, SPLIT, MID_TEXT, RIGHT_TEXT };
+// Three panels side by side (`.dtc-card` children, classes `panels`), split by slanted lines.
+// Each panel is wider than a third and overlaps its neighbour by `overlap` px; clip-paths cut the
+// overlap on a slant, leaving a `gap` px line of `line` colour between them.
+function slant(panels, { overlap: W = 70, gap: G = 4, line = '#c9b26b', width = 1200 } = {}) {
+  const pw = (width + 2 * W) / 3;
+  const right = [`calc(100% - ${G / 2}px) 0`, `calc(100% - ${W + G / 2}px) 100%`];
+  const left = [`${W + G / 2}px 0`, `${G / 2}px 100%`];
+  const poly = (l, r) => {
+    const L = l ? left : ['0 0', '0 100%'];
+    const R = r ? right : ['100% 0', '100% 100%'];
+    return `polygon(${L[0]}, ${R[0]}, ${R[1]}, ${L[1]})`;
+  };
+  const [a, b, c] = panels;
+  return `
+    .dtc-card{display:flex!important;padding:0!important;align-items:stretch!important;background:${line}!important}
+    .dtc-card .${a},.dtc-card .${b},.dtc-card .${c}{flex:0 0 ${pw}px;width:${pw}px}
+    .dtc-card .${b},.dtc-card .${c}{margin-left:-${W}px!important}
+    .dtc-card .${a}{clip-path:${poly(false, true)}}
+    .dtc-card .${b}{clip-path:${poly(true, true)}}
+    .dtc-card .${c}{clip-path:${poly(true, false)}}
+    .dtc-card .${a}>.wrap{padding-right:${W}px!important}
+    .dtc-card .${b}>.wrap{padding:0 ${W}px!important}
+    .dtc-card .${c}>.wrap{padding-left:${W}px!important}
+  `;
+}
+
+module.exports = { LEFT, RIGHT, SPLIT, MID_TEXT, RIGHT_TEXT, slant };

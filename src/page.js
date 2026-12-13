@@ -35,7 +35,7 @@ function stampText(now) {
 async function openBand(browser, band, now, data = null) {
   // bypassCSP: the site's CSP forbids inline styles, and the card layout is injected as one.
   const page = await browser.newPage({
-    viewport: { width: CARD_W, height: 900 }, deviceScaleFactor: 1, bypassCSP: true, userAgent: USER_AGENT,
+    viewport: { width: CARD_W, height: 900 }, deviceScaleFactor: band.scale || 1, bypassCSP: true, userAgent: USER_AGENT,
   });
   await page.goto(SITE, { waitUntil: 'networkidle', timeout: 90000 });
   const found = await page.evaluate(({ find, keep, stamp, data }) => {
@@ -63,6 +63,7 @@ async function openBand(browser, band, now, data = null) {
 }
 
 // Every image the card adds (hero photo, mod icons) has loaded; a broken one fails the run.
+// `toleratesBrokenImages` bands (the photo lines: players' own uploads, one may be gone) wait but don't fail.
 async function waitForImages(page, band) {
   const broken = await page.evaluate(async (selector) => {
     const imgs = [...document.querySelectorAll(selector)];
@@ -70,7 +71,10 @@ async function waitForImages(page, band) {
     await Promise.race([loads, new Promise((r) => setTimeout(r, 20000))]); // a hung image counts as broken
     return imgs.filter((i) => !i.naturalWidth).map((i) => i.src);
   }, band.waitForImages);
-  if (broken.length) throw new Error(`band "${band.file}": ${broken.length} image(s) failed to load: ${broken.join(', ')}`);
+  if (broken.length && !band.toleratesBrokenImages) {
+    throw new Error(`band "${band.file}": ${broken.length} image(s) failed to load: ${broken.join(', ')}`);
+  }
+  if (broken.length) console.warn(`[cards] ${band.file}: ${broken.length} image(s) didn't load`);
 }
 
 async function setBadge(page, { selector, text }) {
