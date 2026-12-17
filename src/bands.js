@@ -10,11 +10,7 @@ const { heroPhoto } = require('./hero-photo');
 const { modStats } = require('./mods');
 const { PLAYERS } = require('./players');
 const { DIMENSIONS, WORLDS } = require('./headers');
-const { LEFT, RIGHT, SPLIT, MID_TEXT } = require('./layouts');
-
-// Bumped when the card layouts change, so the Streams card never falls back to a published GIF
-// drawn in an older layout (streams.js).
-const LAYOUT = 3; // 3: GIFs 1000px wide
+const { RIGHT, SPLIT, MID_TEXT } = require('./layouts');
 
 const CARD_W = 1200;
 const CARD_H = 480;
@@ -53,6 +49,7 @@ const HERO = {
   load: async (now) => ({ photo: await heroPhoto(now) }),
   find: `(data) => {
     const m = document.querySelector('main.hero');
+    m.querySelectorAll('.engine').forEach((e) => e.remove()); // the homepage's own copy of this line
     const p = document.createElement('p');
     p.className = 'dtc-sub';
     p.textContent = 'An indie game, using Minecraft as a game engine.';
@@ -115,8 +112,6 @@ const BANDS = [
   HERO,
   DIMENSIONS,
   WORLDS,
-  // Downloads and Streams still render daily but are out of the store copy for now (DT listing/LISTING.md).
-  { file: 'downloads', kind: 'png', find: `document.getElementById('st-riders').closest('section')`, css: LEFT(444) },
   {
     file: 'echoes', kind: 'gif', find: `document.getElementById('st-echoes').closest('section')`,
     css: `
@@ -136,20 +131,6 @@ const BANDS = [
     cycle: { selector: '.eo-name', count: 4, maxSeconds: 30 },
   },
   PLAYERS,
-  {
-    file: 'streams', kind: 'gif', find: `document.getElementById('st-live').closest('section')`,
-    // Middle: today's stream on the left, the hours streamed and watched on the right.
-    css: `${SPLIT(440, 170)}
-      .dtc-card .live-feed{grid-column:1;grid-row:1/3;grid-template-columns:1fr!important} /* the chat column stays empty otherwise */
-      .dtc-card .live-feed,.dtc-card .live-feed .screen{width:440px!important;height:248px!important}
-      .dtc-card .live-feed canvas{width:100%!important;height:100%!important}
-      .dtc-card .live-feed .chat,.dtc-card .feed-chat{display:none!important}
-      .dtc-card .fig .pairs{grid-column:3;grid-row:1/3;align-items:flex-start!important}`,
-    // The badge reads "Today's stream": the clip is a replay, not live.
-    badge: { selector: '.live-feed .tag', text: "Today's stream" },
-    screen: '.live-feed .screen',
-    seconds: 4,
-  },
   MODS,
   {
     file: 'updates', kind: 'png', find: `document.getElementById('st-updates').closest('section')`,
@@ -163,4 +144,4 @@ const BANDS = [
 
 const heightOf = (band) => band.height || CARD_H;
 
-module.exports = { BANDS, cardCss, heightOf, CARD_W, CARD_H, LAYOUT };
+module.exports = { BANDS, cardCss, heightOf, CARD_W, CARD_H };

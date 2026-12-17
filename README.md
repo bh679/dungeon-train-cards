@@ -5,7 +5,7 @@ Daily image cards for the [Dungeon Train](https://dungeon.training/) store pages
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/dungeon-train).
 
 Once a day a GitHub Action records the stat bands on the dungeon.training homepage
-(Downloads, Echoes, Books, Carriages, Photos, Streams, Updates) as PNG and GIF cards, plus
+(Echoes, Books, Carriages, Photos, Updates) as PNG and GIF cards, plus
 five it builds itself, and publishes them to GitHub Pages:
 
 - **Hero:** the homepage title over one of the site's ride photos, a different one each UTC day

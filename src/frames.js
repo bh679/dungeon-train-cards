@@ -51,9 +51,4 @@ async function captureCycles(page, dir, { selector, count, maxSeconds }) {
   });
 }
 
-async function captureSeconds(page, dir, seconds) {
-  const until = Date.now() + seconds * 1000;
-  return captureUntil(page, dir, async () => Date.now() >= until);
-}
-
-module.exports = { shoot, captureCycles, captureSeconds, CLIP };
+module.exports = { shoot, captureCycles, CLIP };
