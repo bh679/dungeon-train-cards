@@ -38,7 +38,7 @@ const CSS = `
   .dtc-card .dtc-carriages .fig{position:relative;z-index:3}
   .dtc-card .dtc-carriages .fig-row{display:block!important}
   .dtc-card .dtc-carriages .fig-row .cap{display:block!important;font-size:15px!important;white-space:nowrap}
-  .dtc-card .dtc-carriages .train{position:absolute!important;left:0!important;bottom:-20px!important;width:100%!important;
+  .dtc-card .dtc-carriages .train{position:absolute!important;left:0!important;bottom:2px!important;width:100%!important;
     height:130px!important;margin:0!important;z-index:1;opacity:.9!important;transform:scale(1.5);transform-origin:50% 100%}
   ${slant(['dtc-books', 'dtc-carriages', 'dtc-photos'])} /* last: its overlap margins beat the panel reset above */
 `;

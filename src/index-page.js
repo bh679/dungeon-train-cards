@@ -8,9 +8,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 function writeIndex(outDir, bands, status) {
   const items = bands.map((b) => {
     const f = `${b.file}.${b.kind}`;
-    const note = status.cards[b.file] && status.cards[b.file].source ? ` (${esc(status.cards[b.file].source)})` : '';
     return `<figure><img src="${esc(f)}" alt="${esc(b.file)} card" loading="lazy" width="880">`
-      + `<figcaption><code>${esc(f)}</code>${note}</figcaption></figure>`;
+      + `<figcaption><code>${esc(f)}</code></figcaption></figure>`;
   }).join('\n');
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Dungeon Train Cards</title>

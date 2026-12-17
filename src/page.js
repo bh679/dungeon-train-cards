@@ -3,7 +3,7 @@
 const { chromium } = require('playwright-core');
 const { cardCss, heightOf, CARD_W } = require('./bands');
 
-const SITE = 'https://dungeon.training/';
+const SITE = process.env.SITE || 'https://dungeon.training/'; // SITE: a local copy, to test a homepage change
 const USER_AGENT = 'dungeon-train-cards/1.0 (+https://github.com/bh679/dungeon-train-cards)';
 const SETTLE_MS = 4500; // 3D echoes, item icons and fonts finish loading
 
@@ -56,7 +56,6 @@ async function openBand(browser, band, now, data = null) {
   }, { find: band.find, keep: band.keep || null, stamp: band.stamp === false ? null : stampText(now), data });
   if (!found) throw new Error(`band "${band.file}" not found on ${SITE}`);
   await page.addStyleTag({ content: cardCss(heightOf(band)) + band.css });
-  if (band.badge) await setBadge(page, band.badge);
   if (band.waitForImages) await waitForImages(page, band);
   if (band.waitFor) await waitUntil(page, band);
   await page.waitForTimeout(band.settleMs || SETTLE_MS);
@@ -86,20 +85,6 @@ async function waitUntil(page, band) {
   } catch (e) {
     console.warn(`[cards] ${band.file}: not fully drawn after 30 s (${e.message.split('\n')[0]})`);
   }
-}
-
-async function setBadge(page, { selector, text }) {
-  const ok = await page.evaluate(({ selector, text }) => {
-    const tag = document.querySelector(`.dtc-card ${selector}`);
-    if (!tag) return false;
-    const dot = tag.querySelector('.live-dot');
-    tag.textContent = '';
-    if (dot) tag.appendChild(dot);
-    tag.appendChild(document.createTextNode(' ' + text));
-    tag.style.width = 'auto';
-    return true;
-  }, { selector, text });
-  if (!ok) throw new Error(`badge ${selector} not found`);
 }
 
 // Checks the card shows a real number (the band's big figure), so an empty or loading band fails.

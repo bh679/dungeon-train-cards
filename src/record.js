@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 'use strict';
-// Renders every card into out/ (or --out). Usage: node src/record.js [--only echoes,streams] [--out dir]
+// Renders every card into out/ (or --out). Usage: node src/record.js [--only echoes,players] [--out dir]
 const fs = require('fs');
 const path = require('path');
-const { BANDS, heightOf, LAYOUT } = require('./bands');
+const { BANDS, heightOf } = require('./bands');
 const { launch, openBand, assertNumber } = require('./page');
 const { shoot, captureCycles } = require('./frames');
 const { framesToGif } = require('./encode');
-const { renderStreams } = require('./streams');
 const { writeIndex } = require('./index-page');
 
 function parseArgs(argv) {
@@ -26,7 +25,6 @@ async function renderBand(browser, band, outDir, workDir, now) {
   try {
     await assertNumber(page, band);
     const out = path.join(outDir, `${band.file}.${band.kind}`);
-    if (band.file === 'streams') return await renderStreams(page, band, workDir, out);
     if (band.kind === 'png') { await shoot(page, out, heightOf(band)); return {}; }
     framesToGif(await captureCycles(page, path.join(workDir, band.file), band.cycle), out);
     return {};
@@ -43,7 +41,7 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
   const now = new Date();
   const browser = await launch();
-  const status = { updated: now.toISOString(), layout: LAYOUT, cards: {} };
+  const status = { updated: now.toISOString(), cards: {} };
   try {
     for (const band of bands) {
       const t0 = Date.now();

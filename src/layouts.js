@@ -1,11 +1,6 @@
 'use strict';
 // Where a card puts its big number, so the cards zig-zag like the homepage's bands:
-// LEFT (number left, picture right), RIGHT (picture left, number right), and the middle layouts.
-
-// Number left, a picture `right` px wide on the right.
-const LEFT = (right) => `
-  .dtc-card>.wrap{display:grid!important;grid-template-columns:1fr ${right}px;align-items:center;gap:40px}
-`;
+// RIGHT (picture left, number right), and the middle layouts.
 
 const RIGHT_TEXT = `
   .dtc-card .fig,.dtc-card .fig .fig-head{text-align:right!important;align-items:flex-end!important;margin-left:auto!important}
@@ -64,4 +59,4 @@ function slant(panels, { overlap: W = 70, gap: G = 4, line = '#c9b26b', width = 
   `;
 }
 
-module.exports = { LEFT, RIGHT, SPLIT, MID_TEXT, RIGHT_TEXT, slant };
+module.exports = { RIGHT, SPLIT, MID_TEXT, RIGHT_TEXT, slant };

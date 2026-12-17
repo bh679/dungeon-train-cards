@@ -8,8 +8,7 @@ const { execFileSync, spawnSync } = require('child_process');
 const { BANDS, CARD_W, CARD_H, heightOf } = require('./bands');
 const { GIF } = require('./encode');
 
-// The Streams card's band-only fallback (no clip today) is a near-still GIF of ~40 KB; the luma and
-// moving-frame checks below are what catch a blank or frozen card.
+// Loose bounds: the luma and moving-frame checks below are what catch a blank or frozen card.
 const BYTES = { png: [15e3, 2e6], gif: [25e3, 1.5e6] };
 const MIN_CONTRAST = 60; // luma range across the image; a blank card is ~0
 
